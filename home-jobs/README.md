@@ -4,10 +4,17 @@ A small personal app for keeping track of jobs around the house: repairs, upgrad
 upkeep, and bills or refunds that need chasing.
 
 <p>
-  <img src="screenshots/home.png" width="260" alt="Job list">
-  <img src="screenshots/job.png" width="260" alt="A job with photos and history">
-  <img src="screenshots/new.png" width="260" alt="Adding a new job">
+  <img src="screenshots/home.png" width="200" alt="Job list">
+  <img src="screenshots/job.png" width="200" alt="A job with photos and details">
+  <img src="screenshots/new.png" width="200" alt="Adding a new job">
+  <img src="screenshots/dark.png" width="200" alt="Job list in dark mode">
 </p>
+
+It's styled like a native iPhone app: frosted-glass navigation bars and buttons,
+large titles that collapse as you scroll, Settings-style grouped lists with coloured
+icons, sliding segmented controls, floating sheets, a Dynamic Island-style
+notification, slide transitions between screens, and automatic light/dark mode. On
+Apple devices it uses the system San Francisco font.
 
 ## What it does
 

@@ -1,6 +1,6 @@
 // Offline support: serve the app from cache, refresh the cache in the background.
 // Bump CACHE when shipping changes so old files are cleared out.
-const CACHE = 'house-jobs-v1';
+const CACHE = 'house-jobs-v2';
 const ASSETS = [
   './',
   './index.html',

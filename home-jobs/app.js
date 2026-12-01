@@ -1,6 +1,6 @@
 import * as db from './db.js';
 
-const VERSION = '1.0.0';
+const VERSION = '2.0.0';
 
 /* ------------------------------------------------------------------ */
 /* Config                                                              */
@@ -8,27 +8,27 @@ const VERSION = '1.0.0';
 
 const CATS = {
   repair: {
-    label: 'Repair', chip: 'Repairs', due: 'Due by', amount: 'Cost (£)', who: 'Tradesperson',
-    whoPh: 'e.g. Dave the plumber', titlePh: 'e.g. Leaking tap in the kitchen',
-    detailsPh: "What's broken, what's needed, sizes, parts…",
+    label: 'Repair', short: 'Repair', chip: 'Repairs', due: 'Due by', amount: 'Cost', who: 'Tradesperson',
+    whoPh: 'Dave the plumber', titlePh: 'e.g. Leaking tap in the kitchen',
+    detailsPh: "What needs doing: what's broken, sizes, parts…",
   },
   upgrade: {
-    label: 'Upgrade', chip: 'Upgrades', due: 'Due by', amount: 'Budget (£)', who: 'Supplier / trade',
-    whoPh: 'e.g. Screwfix, local electrician', titlePh: 'e.g. Smart thermostat',
-    detailsPh: 'What you want, measurements, links, ideas…',
+    label: 'Upgrade', short: 'Upgrade', chip: 'Upgrades', due: 'Due by', amount: 'Budget', who: 'Supplier',
+    whoPh: 'Screwfix', titlePh: 'e.g. Smart thermostat',
+    detailsPh: 'What needs doing: what you want, measurements, links…',
   },
   billing: {
-    label: 'Bill to chase', chip: 'Bills', due: 'Chase by', amount: 'Amount (£)', who: 'Who to chase',
-    whoPh: 'e.g. Energy supplier, landlord', titlePh: 'e.g. Refund for overcharge',
+    label: 'Bill to chase', short: 'Bill', chip: 'Bills', due: 'Chase by', amount: 'Amount', who: 'Who to chase',
+    whoPh: 'Energy supplier', titlePh: 'e.g. Refund for overcharge',
     detailsPh: "What it's for, reference numbers, what was agreed…",
   },
   upkeep: {
-    label: 'Upkeep', chip: 'Upkeep', due: 'Due by', amount: 'Cost (£)', who: 'Who',
+    label: 'Upkeep', short: 'Upkeep', chip: 'Upkeep', due: 'Due by', amount: 'Cost', who: 'Who',
     whoPh: 'Optional', titlePh: 'e.g. Clear the gutters',
-    detailsPh: 'Notes, how often it needs doing…',
+    detailsPh: 'What needs doing, how often…',
   },
   other: {
-    label: 'Other', chip: 'Other', due: 'Due by', amount: 'Cost (£)', who: 'Who',
+    label: 'Other', short: 'Other', chip: 'Other', due: 'Due by', amount: 'Cost', who: 'Who',
     whoPh: 'Optional', titlePh: 'e.g. Sort out the loft',
     detailsPh: 'What needs doing…',
   },
@@ -45,26 +45,42 @@ const CHASE_METHODS = {
 };
 
 /* ------------------------------------------------------------------ */
-/* Icons                                                               */
+/* Icons (SF Symbols-ish line icons)                                   */
 /* ------------------------------------------------------------------ */
 
-const svg = (paths, extra = '') =>
-  `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${paths}</svg>`;
+const svg = (paths) =>
+  `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 
 const I = {
   plus: svg('<path d="M12 5v14M5 12h14"/>'),
-  back: svg('<path d="M15 18l-6-6 6-6"/>'),
-  sliders: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
+  back: svg('<path d="M14.5 5.5L8 12l6.5 6.5"/>'),
+  chevron: svg('<path d="M9.5 5.5L16 12l-6.5 6.5"/>'),
+  gear: svg('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>'),
   camera: svg('<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.6-2.2h5.8L16.5 7h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.8" r="3.3"/>'),
   search: svg('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>'),
   check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   play: svg('<path d="M8 5.5v13l10-6.5z"/>'),
   undo: svg('<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
   send: svg('<path d="M21 3L10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/>'),
-  x: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  x: svg('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'),
+  arrowUp: svg('<path d="M12 19V5.5M6 11l6-6 6 6"/>'),
   download: svg('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
   upload: svg('<path d="M12 15V4M7 9l5-5 5 5M5 20h14"/>'),
   table: svg('<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M10 10v9"/>'),
+  tray: svg('<path d="M4 13l2.5-7h11L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13h4.5l1 2h5l1-2H20"/>'),
+  clock: svg('<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>'),
+  pound: svg('<path d="M16.5 7a3.5 3.5 0 0 0-6.5 1.5V13c0 2.3-.9 4-2.5 5H17M7.5 12.5H14"/>'),
+  calendar: svg('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+  pin: svg('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
+  person: svg('<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>'),
+  bubble: svg('<path d="M20 12a7.5 7.5 0 0 1-11 6.6L4 20l1.4-4.6A7.5 7.5 0 1 1 20 12z"/>'),
+  pencil: svg('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+  exclaim: svg('<path d="M12 8.5v4.5M12 16.5v.01"/><path d="M10.3 3.9L2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>'),
+  shield: svg('<path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>'),
+  phone: svg('<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>'),
+  doc: svg('<path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5"/>'),
+  house: svg('<path d="M4 11.5L12 4l8 7.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z"/>'),
+  sparkle: svg('<path d="M12 3l1.8 4.9L18.7 9.7l-4.9 1.8L12 16.4l-1.8-4.9-4.9-1.8 4.9-1.8z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>'),
   cat: {
     repair: svg('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'),
     upgrade: svg('<path d="M12 3l1.8 4.9L18.7 9.7l-4.9 1.8L12 16.4l-1.8-4.9-4.9-1.8 4.9-1.8z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>'),
@@ -73,15 +89,7 @@ const I = {
     other: svg('<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>'),
   },
 };
-
-const HOUSE_ART = `<svg class="art" viewBox="0 0 160 120" aria-hidden="true">
-  <path d="M20 108h120" stroke="var(--line)" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8"/>
-  <rect x="98" y="22" width="14" height="26" rx="2" fill="var(--surface-2)"/>
-  <path d="M80 18l46 38v48a4 4 0 0 1-4 4H38a4 4 0 0 1-4-4V56z" fill="var(--surface)" stroke="var(--accent)" stroke-width="4" stroke-linejoin="round"/>
-  <rect x="68" y="76" width="24" height="32" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="3"/>
-  <rect x="46" y="64" width="14" height="14" rx="2" fill="var(--accent-soft)"/>
-  <rect x="100" y="64" width="14" height="14" rx="2" fill="var(--accent-soft)"/>
-</svg>`;
+const catIcon = (k) => I.cat[k] || I.cat.other;
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
@@ -96,6 +104,7 @@ const esc = (s) =>
 const uid = () =>
   globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const pad = (n) => String(n).padStart(2, '0');
 const localDateStr = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const todayStr = () => localDateStr(new Date());
@@ -112,6 +121,7 @@ function fmtDay(d) {
   if (d.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
   return d.toLocaleDateString('en-GB', opts);
 }
+const fmtTime = (d) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 const fmtDateTime = (d) =>
   d.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
@@ -127,9 +137,9 @@ function ago(d) {
 
 function loggedText(d) {
   const n = daysBetween(d, new Date());
-  if (n <= 0) return 'Logged today';
+  if (n <= 0) return `Logged today, ${fmtTime(d)}`;
   if (n === 1) return 'Logged yesterday';
-  return `Logged ${fmtDay(d)} (${ago(d)})`;
+  return `Logged ${fmtDay(d)} · ${ago(d)}`;
 }
 
 const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
@@ -177,19 +187,65 @@ const prefs = {
   },
 };
 
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const haptic = (ms = 10) => {
+  try {
+    navigator.vibrate?.(ms);
+  } catch {
+    /* not supported */
+  }
+};
+
+// Dynamic-Island-style toast. Uses the popover top layer where available so it
+// shows above open sheets too.
 let toastTimer;
-function toast(msg) {
+let toastHideTimer;
+function toast(msg, kind = '') {
   let t = $('#toast');
   if (!t) {
     t = document.createElement('div');
     t.id = 'toast';
     t.setAttribute('role', 'status');
+    if ('popover' in HTMLElement.prototype) t.popover = 'manual';
     document.body.append(t);
   }
-  t.textContent = msg;
-  t.classList.add('show');
+  const icon = kind === 'ok' ? I.check : kind === 'error' ? I.exclaim : '';
+  t.className = icon ? '' : 'plain';
+  t.innerHTML = `${icon ? `<span class="toast-ico ${kind}">${icon}</span>` : ''}<span>${esc(msg)}</span>`;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  clearTimeout(toastHideTimer);
+  try {
+    if (t.popover) {
+      if (t.matches(':popover-open')) t.hidePopover();
+      t.showPopover();
+    }
+  } catch {
+    /* ignore */
+  }
+  void t.offsetWidth;
+  t.classList.add('show');
+  toastTimer = setTimeout(() => {
+    t.classList.remove('show');
+    toastHideTimer = setTimeout(() => {
+      try {
+        if (t.popover && t.matches(':popover-open')) t.hidePopover();
+      } catch {
+        /* ignore */
+      }
+    }, 450);
+  }, 2400);
+}
+
+// Big check-mark HUD, for finishing a job.
+function hud(text) {
+  const h = document.createElement('div');
+  h.className = 'hud';
+  h.setAttribute('role', 'status');
+  h.innerHTML = `<div class="hud-card"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27l7.5 7.5L38 19"/></svg><span>${esc(text)}</span></div>`;
+  document.body.append(h);
+  haptic(18);
+  setTimeout(() => h.classList.add('out'), 1100);
+  setTimeout(() => h.remove(), 1450);
 }
 
 function blobToDataURL(blob) {
@@ -286,7 +342,7 @@ function hydrate(root) {
 }
 
 /* ------------------------------------------------------------------ */
-/* State & navigation                                                  */
+/* State, navigation & transitions                                     */
 /* ------------------------------------------------------------------ */
 
 const state = {
@@ -297,6 +353,7 @@ const state = {
   currentId: null,
   homeScroll: 0,
   renderToken: 0,
+  scrollThreshold: 40,
 };
 if (state.filter.cat !== 'all' && !CATS[state.filter.cat]) state.filter.cat = 'all';
 if (!STATUS_TABS[state.filter.status]) state.filter.status = 'open';
@@ -316,20 +373,37 @@ async function persist(job, added = [], removed = []) {
 }
 
 // Hash router with a small in-app history stack, so "back" inside the app
-// behaves like the phone's back gesture instead of piling up entries.
+// behaves like the phone's back gesture instead of piling up entries. It also
+// works out which way to animate: push, pop, or a modal sliding up/down.
 const nav = { stack: [location.hash || '#/'], replacing: false };
+let navDir = 'none';
+let browserAnimated = false;
+const isModalHash = (h) => /^#\/(new|edit)/.test(h);
+
+window.addEventListener('popstate', (e) => {
+  // Safari's swipe-back already animates; don't animate twice.
+  browserAnimated = !!e.hasUAVisualTransition;
+});
 
 function onHashChange() {
   const h = location.hash || '#/';
   const s = nav.stack;
+  const from = s[s.length - 1];
+  let kind;
   if (nav.replacing) {
     s[s.length - 1] = h;
     nav.replacing = false;
+    kind = 'replace';
   } else if (s.length > 1 && s[s.length - 2] === h) {
     s.pop();
+    kind = 'pop';
   } else {
     s.push(h);
+    kind = 'push';
   }
+  if (kind === 'push') navDir = isModalHash(h) ? 'up' : 'forward';
+  else if (kind === 'pop') navDir = isModalHash(from) ? 'down' : 'back';
+  else navDir = isModalHash(from) ? 'down' : 'fade';
   route();
 }
 function replaceHash(h) {
@@ -343,6 +417,22 @@ function goBack(fallback = '#/') {
 }
 
 function route() {
+  const dir = navDir;
+  const skip = browserAnimated;
+  navDir = 'none';
+  browserAnimated = false;
+  if (!document.startViewTransition || reducedMotion.matches || skip || dir === 'none' || !state.view) {
+    return renderRoute();
+  }
+  const root = document.documentElement;
+  root.dataset.nav = dir;
+  const vt = document.startViewTransition(() => renderRoute());
+  vt.finished.finally(() => {
+    if (root.dataset.nav === dir) delete root.dataset.nav;
+  });
+}
+
+function renderRoute() {
   document.querySelectorAll('dialog[open]').forEach((d) => d.close());
   if (state.view === 'home') state.homeScroll = window.scrollY;
   state.renderToken++;
@@ -355,10 +445,26 @@ function route() {
   replaceHash('#/');
 }
 
-function setView(name) {
+function setView(name, scrollThreshold = 40) {
   state.view = name;
+  state.scrollThreshold = scrollThreshold;
   document.body.dataset.view = name;
 }
+
+// Glass nav bar: transparent at the top, frosted once content scrolls under it.
+function onScroll() {
+  document.body.classList.toggle('scrolled', window.scrollY > state.scrollThreshold);
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+
+function navbar({ left = '', title = '', right = '', overlay = false, always = false } = {}) {
+  return `<nav class="navbar${overlay ? ' overlay' : ''}${always ? ' always' : ''}">
+    <div class="nav-side">${left}</div>
+    <div class="nav-title">${title}</div>
+    <div class="nav-side right">${right}</div>
+  </nav>`;
+}
+const backButton = `<button class="glass-btn circle" data-act="back" aria-label="Back">${I.back}</button>`;
 
 /* ------------------------------------------------------------------ */
 /* Home: list of jobs                                                  */
@@ -401,26 +507,27 @@ function sortJobs(list, sort) {
 }
 
 function renderHome() {
-  setView('home');
+  setView('home', 44);
   state.currentId = null;
   const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const tabKeys = Object.keys(STATUS_TABS);
   app.innerHTML = `
-    <header class="top">
-      <div>
-        <p class="eyebrow">${esc(today)}</p>
-        <h1>House Jobs</h1>
-      </div>
-      <a class="icon-btn" href="#/settings" aria-label="Settings and backup">${I.sliders}</a>
+    ${navbar({ title: 'House Jobs', right: `<a class="glass-btn circle" href="#/settings" aria-label="Settings and backup">${I.gear}</a>` })}
+    <header class="large-title">
+      <p class="eyebrow">${esc(today)}</p>
+      <h1>House Jobs</h1>
     </header>
     <div id="banner"></div>
-    <section class="stats" id="stats" aria-label="Summary"></section>
+    <section class="widgets" id="stats" aria-label="Summary"></section>
     <label class="search">
       ${I.search}
       <span class="vh">Search jobs</span>
-      <input type="search" id="q" placeholder="Search jobs, rooms, people…" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search">
+      <input type="search" id="q" placeholder="Search" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search">
     </label>
     <div class="chips" id="chips" aria-label="Filter by type"></div>
-    <div class="tabs" id="tabs" aria-label="Filter by status"></div>
+    <div class="segmented" id="tabs" aria-label="Filter by status" style="--n:${tabKeys.length}">
+      ${tabKeys.map((k) => `<button data-act="status" data-status="${k}">${STATUS_TABS[k]}${k === 'overdue' ? '<span class="count-badge" hidden></span>' : ''}</button>`).join('')}
+    </div>
     <div class="list-head">
       <span id="count"></span>
       <label class="sort"><span class="vh">Sort by</span>
@@ -428,7 +535,7 @@ function renderHome() {
       </label>
     </div>
     <div class="list" id="list"></div>
-    <a class="fab" href="#/new">${I.plus}<span>New job</span></a>`;
+    <a class="fab" href="#/new" aria-label="New job">${I.plus}</a>`;
 
   $('#q').addEventListener('input', (e) => {
     state.q = e.target.value;
@@ -441,6 +548,7 @@ function renderHome() {
   });
   updateHome();
   window.scrollTo(0, state.homeScroll);
+  onScroll();
 }
 
 function updateHome() {
@@ -449,19 +557,19 @@ function updateHome() {
   const jobs = state.jobs;
   const open = jobs.filter((j) => j.status !== 'done');
   const overdue = open.filter(isOverdue).length;
-  const owed = open.filter((j) => j.category === 'billing').reduce((s, j) => s + (Number(j.amount) || 0), 0);
-  const billsOpen = open.filter((j) => j.category === 'billing').length;
+  const bills = open.filter((j) => j.category === 'billing');
+  const owed = bills.reduce((s, j) => s + (Number(j.amount) || 0), 0);
 
   $('#banner').innerHTML = bannerHTML();
 
-  const statActive = (c, s) => (cat === c && status === s ? ' active' : '');
+  const active = (c, s) => (cat === c && status === s ? ' active' : '');
   $('#stats').innerHTML = `
-    <button class="stat${statActive('all', 'open')}" data-act="stat" data-cat="all" data-status="open">
-      <b>${open.length}</b><span>open job${open.length === 1 ? '' : 's'}</span></button>
-    <button class="stat${overdue ? ' alert' : ''}${statActive('all', 'overdue')}" data-act="stat" data-cat="all" data-status="overdue">
-      <b>${overdue}</b><span>overdue</span></button>
-    <button class="stat${statActive('billing', 'open')}" data-act="stat" data-cat="billing" data-status="open">
-      <b>${owed ? gbp0.format(owed) : billsOpen}</b><span>${owed ? 'to chase' : `bill${billsOpen === 1 ? '' : 's'} to chase`}</span></button>`;
+    <button class="widget${active('all', 'open')}" style="--c:var(--blue)" data-act="stat" data-cat="all" data-status="open">
+      <span class="wi">${I.tray}</span><b>${open.length}</b><span>Open</span></button>
+    <button class="widget${overdue ? ' alert' : ''}${active('all', 'overdue')}" style="--c:var(--red)" data-act="stat" data-cat="all" data-status="overdue">
+      <span class="wi">${I.clock}</span><b>${overdue}</b><span>Overdue</span></button>
+    <button class="widget${active('billing', 'open')}" style="--c:var(--green)" data-act="stat" data-cat="billing" data-status="open">
+      <span class="wi">${I.pound}</span><b>${owed ? gbp0.format(owed) : bills.length}</b><span>${owed ? 'To chase' : 'Bills to chase'}</span></button>`;
 
   const inStatus = jobs.filter((j) => matchesStatus(j, status));
   $('#chips').innerHTML = [
@@ -472,15 +580,19 @@ function updateHome() {
     }),
   ].join('');
 
-  $('#tabs').innerHTML = Object.entries(STATUS_TABS)
-    .map(([k, v]) => `<button data-act="status" data-status="${k}" aria-pressed="${status === k}">${v}${k === 'overdue' && overdue ? ` <span class="badge">${overdue}</span>` : ''}</button>`)
-    .join('');
+  const tabs = $('#tabs');
+  const tabKeys = Object.keys(STATUS_TABS);
+  tabs.style.setProperty('--i', Math.max(0, tabKeys.indexOf(status)));
+  tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.status === status)));
+  const badge = $('.count-badge', tabs);
+  badge.hidden = !overdue;
+  badge.textContent = overdue;
 
   const list = sortJobs(
     jobs.filter((j) => (cat === 'all' || j.category === cat) && matchesStatus(j, status) && matchesQuery(j, state.q)),
     sort,
   );
-  $('#count').textContent = `${list.length} job${list.length === 1 ? '' : 's'}`;
+  $('#count').textContent = plural(list.length, 'job');
   const el = $('#list');
   el.innerHTML = list.length ? list.map(cardHTML).join('') : emptyHTML();
   hydrate(el);
@@ -492,58 +604,55 @@ function bannerHTML() {
   if (last && daysBetween(new Date(last), new Date()) < 30) return '';
   const snooze = prefs.get('backupSnooze', null);
   if (snooze && daysBetween(new Date(snooze), new Date()) < 7) return '';
-  const msg = last ? `Last backup was ${ago(new Date(last))}.` : 'Your jobs are only saved on this device.';
-  return `<div class="banner"><span>${msg} <a href="#/settings">Back up now</a></span>
+  const msg = last ? `Last backup was ${ago(new Date(last))}.` : 'Jobs are only saved on this device.';
+  return `<div class="banner"><span class="ri">${I.exclaim}</span>
+    <span class="banner-text"><b>Back up your jobs</b><span class="muted">${msg}</span> <a href="#/settings">Back Up Now</a></span>
     <button data-act="snooze-backup" aria-label="Dismiss">${I.x}</button></div>`;
 }
 
 function emptyHTML() {
   if (!state.jobs.length) {
-    return `<div class="empty">${HOUSE_ART}
+    return `<div class="empty"><span class="app-glyph">${I.house}</span>
       <h2>Nothing logged yet</h2>
       <p>Snap a photo of the first thing that needs fixing, upgrading or chasing.</p>
-      <a class="btn primary" href="#/new">${I.camera} Log a job</a></div>`;
+      <a class="btn primary" href="#/new">${I.camera} Log a Job</a></div>`;
   }
   if (state.filter.status === 'overdue' && !state.q) {
-    return `<div class="empty"><h2>Nothing overdue</h2><p>You're on top of things.</p>
-      <button class="btn secondary" data-act="clear-filters">Show open jobs</button></div>`;
+    return `<div class="empty"><span class="app-glyph">${I.check}</span><h2>Nothing overdue</h2><p>You're on top of things.</p>
+      <button class="btn tinted" data-act="clear-filters">Show Open Jobs</button></div>`;
   }
   return `<div class="empty"><h2>No matching jobs</h2><p>Try a different filter or search.</p>
-    <button class="btn secondary" data-act="clear-filters">Clear filters</button></div>`;
+    <button class="btn tinted" data-act="clear-filters">Clear Filters</button></div>`;
 }
 
 function cardHTML(j) {
   const c = CATS[j.category] || CATS.other;
   const due = dueInfo(j);
-  const created = new Date(j.createdAt);
   const photos = j.photoIds || [];
   const chases = chasesOf(j);
-  const flags = [
-    `<span class="tag">${c.label}</span>`,
-    j.priority === 'high' || j.priority === 'urgent' ? `<span class="pri pri-${j.priority}">${PRIORITIES[j.priority]}</span>` : '',
-    j.status === 'doing' ? '<span class="pill">In progress</span>' : '',
-    j.status === 'done' ? `<span class="pill done">${I.check}Done</span>` : '',
-    j.amount ? `<span class="amt">${money(j.amount)}</span>` : '',
-  ].join('');
-  const where = [j.location, j.who].filter(Boolean).map(esc).join(' · ');
-  let extra = '';
-  if (j.status === 'done') {
-    if (j.completedAt) extra = `<div class="due">${j.category === 'billing' ? 'Sorted' : 'Done'} ${fmtDay(new Date(j.completedAt))}</div>`;
+  const done = j.status === 'done';
+  const meta = [`<span class="cat-label">${c.label}</span>`, j.location ? esc(j.location) : '', j.amount ? money(j.amount) : '']
+    .filter(Boolean)
+    .join('<span class="sep">·</span>');
+  const badges = [];
+  if (done) {
+    if (j.completedAt) badges.push(`<span class="bp green">${I.check}${j.category === 'billing' ? 'Sorted' : 'Done'} ${fmtDay(new Date(j.completedAt))}</span>`);
   } else {
-    const bits = [
-      due ? `<span class="${due.cls}">${due.text}</span>` : '',
-      chases.length ? `<span>Chased ${chases.length}×, last ${ago(new Date(chases[chases.length - 1].at))}</span>` : '',
-    ].filter(Boolean);
-    if (bits.length) extra = `<div class="due">${bits.join('<span class="sep">·</span>')}</div>`;
+    if (due) badges.push(`<span class="bp ${due.cls === 'overdue' ? 'red' : due.cls === 'soon' ? 'orange' : ''}">${due.text}</span>`);
+    if (j.priority === 'urgent') badges.push('<span class="bp red">Urgent</span>');
+    if (j.priority === 'high') badges.push('<span class="bp orange">High</span>');
+    if (j.status === 'doing') badges.push('<span class="bp blue">In progress</span>');
+    if (chases.length) badges.push(`<span class="bp">Chased ${chases.length}×</span>`);
   }
-  return `<a class="card cat-${j.category}${j.status === 'done' ? ' is-done' : ''}${isOverdue(j) ? ' is-overdue' : ''}" href="#/job/${j.id}">
-    <div class="thumb">${photos.length ? `<img data-photo="${photos[0]}" alt="">` : I.cat[j.category] || I.cat.other}${photos.length > 1 ? `<span class="count">${photos.length}</span>` : ''}</div>
+  return `<a class="card cat-${j.category}${done ? ' is-done' : ''}${isOverdue(j) ? ' is-overdue' : ''}" href="#/job/${j.id}">
+    <div class="thumb">${photos.length ? `<img data-photo="${photos[0]}" alt="">` : `<span class="glyph">${catIcon(j.category)}</span>`}${photos.length > 1 ? `<span class="count">${photos.length}</span>` : ''}${done ? `<span class="done-mark">${I.check}</span>` : ''}</div>
     <div class="card-body">
       <div class="card-title">${esc(j.title)}</div>
-      <div class="meta">${flags}</div>
-      <div class="sub">${where ? `${where} · ` : ''}${loggedText(created)}</div>
-      ${extra}
+      <div class="card-meta">${meta}</div>
+      ${badges.length ? `<div class="badges">${badges.join('')}</div>` : ''}
+      <div class="card-foot">${loggedText(new Date(j.createdAt))}${j.who ? ` · ${esc(j.who)}` : ''}</div>
     </div>
+    ${I.chevron.replace('class="ico"', 'class="ico chev"')}
   </a>`;
 }
 
@@ -551,12 +660,15 @@ function cardHTML(j) {
 /* Job detail                                                          */
 /* ------------------------------------------------------------------ */
 
+const fact = (icon, color, label, value, sub = '', subCls = '') =>
+  `<div class="row has-icon"><span class="ri" style="--c:var(--${color})">${icon}</span><span class="rl">${label}</span><span class="rv">${value}${sub ? `<small class="${subCls}">${sub}</small>` : ''}</span></div>`;
+
 function renderJob(id) {
   setView('job');
   state.currentId = id;
   const j = state.jobs.find((x) => x.id === id);
   if (!j) {
-    app.innerHTML = `<header class="bar"><button class="link-btn" data-act="back">${I.back}Jobs</button></header>
+    app.innerHTML = `${navbar({ left: backButton, always: true })}
       <div class="empty"><h2>Job not found</h2><p>It may have been deleted.</p></div>`;
     return;
   }
@@ -566,96 +678,139 @@ function renderJob(id) {
   const photos = j.photoIds || [];
   const chases = chasesOf(j);
   const lastChase = chases[chases.length - 1];
+  const done = j.status === 'done';
 
   const facts = [
-    ['Logged', `${fmtDateTime(created)}<small>${ago(created)}</small>`],
-    j.due ? [c.due, `${fmtDay(parseLocalDate(j.due))}${due ? `<small class="${due.cls}">${due.text}</small>` : ''}`] : null,
-    j.location ? ['Where', esc(j.location)] : null,
-    j.amount != null && j.amount !== '' ? [c.amount.replace(' (£)', ''), money(j.amount)] : null,
-    j.who ? [c.who, esc(j.who)] : null,
-    lastChase ? ['Last chased', `${fmtDay(new Date(lastChase.at))}<small>${chases.length} chase${chases.length === 1 ? '' : 's'} in total</small>`] : null,
-    j.completedAt && j.status === 'done' ? [j.category === 'billing' ? 'Sorted' : 'Done', fmtDateTime(new Date(j.completedAt))] : null,
-  ].filter(Boolean);
+    fact(I.calendar, 'indigo', 'Logged', fmtDay(created), `${fmtTime(created)} · ${ago(created)}`),
+    j.due ? fact(I.clock, due?.cls === 'overdue' ? 'red' : 'orange', c.due, fmtDay(parseLocalDate(j.due)), due?.text, due?.cls) : '',
+    j.location ? fact(I.pin, 'blue', 'Where', esc(j.location)) : '',
+    j.amount != null && j.amount !== '' ? fact(I.pound, 'green', c.amount, money(j.amount)) : '',
+    j.who ? fact(I.person, 'pink', c.who, esc(j.who)) : '',
+    lastChase ? fact(I.send, 'teal', 'Last chased', fmtDay(new Date(lastChase.at)), plural(chases.length, 'chase')) : '',
+    done && j.completedAt ? fact(I.check, 'green', j.category === 'billing' ? 'Sorted' : 'Done', fmtDay(new Date(j.completedAt)), fmtTime(new Date(j.completedAt))) : '',
+  ].join('');
+
+  const statusBadge = done
+    ? `<span class="bp green status-done">${I.check}${j.category === 'billing' ? 'Sorted' : 'Done'}</span>`
+    : j.status === 'doing'
+      ? '<span class="bp blue status-doing">In progress</span>'
+      : '<span class="bp status-todo">To do</span>';
 
   app.innerHTML = `
-    <header class="bar">
-      <button class="link-btn" data-act="back">${I.back}Jobs</button>
-      <a class="link-btn" href="#/edit/${j.id}">Edit</a>
-    </header>
+    ${navbar({ overlay: true, left: backButton, title: esc(j.title), right: `<a class="glass-btn tint" href="#/edit/${j.id}">Edit</a>` })}
     ${
       photos.length
-        ? `<div class="gallery${photos.length > 1 ? ' multi' : ''}">${photos
-            .map((pid, i) => `<button class="shot" data-act="view-photo" data-i="${i}" aria-label="View photo ${i + 1}"><img data-photo="${pid}" data-kind="full" alt=""></button>`)
-            .join('')}</div>`
-        : `<button class="hero-add" data-act="add-photos">${I.camera}<span>Add a photo</span></button>`
+        ? `<div class="hero">
+            <div class="gallery" id="gallery">${photos
+              .map((pid, i) => `<button class="shot" data-act="view-photo" data-i="${i}" aria-label="View photo ${i + 1}"><img data-photo="${pid}" data-kind="full" alt=""></button>`)
+              .join('')}</div>
+            ${photos.length > 1 ? `<div class="dots" id="dots">${photos.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}
+          </div>`
+        : `<div class="hero empty cat-${j.category}">
+            <span class="hero-icon">${catIcon(j.category)}</span>
+            <button class="glass-btn tint" data-act="add-photos">${I.camera} Add Photo</button>
+          </div>`
     }
     <article class="detail cat-${j.category}">
-      <div class="meta">
-        <span class="tag">${c.label}</span>
-        <span class="pill status-${j.status}">${j.category === 'billing' && j.status === 'done' ? 'Sorted' : STATUS[j.status]}</span>
-        ${j.priority !== 'normal' ? `<span class="pri pri-${j.priority}">${PRIORITIES[j.priority]} priority</span>` : ''}
+      <div class="badges">
+        <span class="bp cat">${c.label}</span>
+        ${statusBadge}
+        ${j.priority === 'urgent' ? '<span class="bp red">Urgent</span>' : j.priority === 'high' ? '<span class="bp orange">High priority</span>' : j.priority === 'low' ? '<span class="bp">Low priority</span>' : ''}
       </div>
       <h1 class="detail-title">${esc(j.title)}</h1>
       ${j.details ? `<p class="details">${esc(j.details)}</p>` : ''}
-      <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
       <div class="actions">${actionsHTML(j)}</div>
 
-      <section class="timeline">
-        <h2>History</h2>
-        <form class="note-form" id="noteForm">
-          <label class="vh" for="noteText">Add an update</label>
-          <textarea id="noteText" name="text" rows="1" placeholder="Add an update or note…"></textarea>
-          <button class="btn secondary" type="submit">Add</button>
-        </form>
-        <ol>${[...(j.log || [])].reverse().map(logItemHTML).join('')}</ol>
-      </section>
+      <div class="group" id="facts">${facts}</div>
 
-      <div class="footer-actions">
-        ${photos.length ? `<button class="btn secondary block" data-act="add-photos">${I.camera} Add more photos</button>` : ''}
-        <button class="btn danger block" data-act="delete">Delete job</button>
+      <h2 class="section-head">History</h2>
+      <div class="group">
+        <form class="row composer" id="noteForm">
+          <label class="vh" for="noteText">Add an update</label>
+          <textarea id="noteText" name="text" rows="1" placeholder="Add an update or note"></textarea>
+          <button class="send" type="submit" aria-label="Add update" disabled>${I.arrowUp}</button>
+        </form>
+        <ol class="log">${[...(j.log || [])].reverse().map(logItemHTML).join('')}</ol>
+      </div>
+
+      <div class="group" style="margin-top:28px">
+        <button class="row center action" data-act="add-photos">${I.camera} ${photos.length ? 'Add More Photos' : 'Add Photos'}</button>
+        <button class="row center destructive" data-act="delete">Delete Job</button>
       </div>
     </article>`;
 
   hydrate(app);
   window.scrollTo(0, 0);
+  const hero = $('.hero');
+  state.scrollThreshold = Math.max(10, (hero?.offsetHeight || 0) - 90);
+  onScroll();
+
+  const gallery = $('#gallery');
+  const dots = $('#dots');
+  if (gallery && dots) {
+    gallery.addEventListener(
+      'scroll',
+      () => {
+        const i = Math.round(gallery.scrollLeft / gallery.clientWidth);
+        dots.querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k === i));
+      },
+      { passive: true },
+    );
+  }
 
   const noteText = $('#noteText');
+  const send = $('#noteForm .send');
   noteText.addEventListener('input', () => {
+    send.disabled = !noteText.value.trim();
     noteText.style.height = 'auto';
-    noteText.style.height = `${Math.max(50, noteText.scrollHeight + 2)}px`;
+    noteText.style.height = `${Math.max(36, noteText.scrollHeight)}px`;
   });
   $('#noteForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const text = $('#noteText').value.trim();
-    if (!text) return $('#noteText').focus();
+    const text = noteText.value.trim();
+    if (!text) return noteText.focus();
     j.log = [...(j.log || []), logEntry('note', text)];
-    await safely(() => persist(j));
-    renderJob(j.id);
-    toast('Update added');
+    if (await safely(() => persist(j))) {
+      haptic();
+      renderJob(j.id);
+      toast('Update added', 'ok');
+    }
   });
 }
 
 function actionsHTML(j) {
   if (j.status === 'done') {
-    return `<button class="btn secondary block" data-act="set-status" data-status="todo">${I.undo} Reopen</button>`;
+    return `<button class="btn tinted block" data-act="set-status" data-status="todo">${I.undo} Reopen</button>`;
   }
   if (j.category === 'billing') {
-    return `<button class="btn primary" data-act="chase">${I.send} Log a chase</button>
-      <button class="btn secondary" data-act="set-status" data-status="done">${I.check} Paid / sorted</button>`;
+    return `<button class="btn primary" data-act="chase">${I.send} Log a Chase</button>
+      <button class="btn tinted green" data-act="set-status" data-status="done">${I.check} Paid / Sorted</button>`;
   }
   if (j.status === 'doing') {
-    return `<button class="btn secondary" data-act="set-status" data-status="todo">${I.undo} Not started</button>
-      <button class="btn primary" data-act="set-status" data-status="done">${I.check} Mark done</button>`;
+    return `<button class="btn tinted" data-act="set-status" data-status="todo">${I.undo} Not Started</button>
+      <button class="btn success" data-act="set-status" data-status="done">${I.check} Mark Done</button>`;
   }
-  return `<button class="btn secondary" data-act="set-status" data-status="doing">${I.play} Start</button>
-    <button class="btn primary" data-act="set-status" data-status="done">${I.check} Mark done</button>`;
+  return `<button class="btn tinted" data-act="set-status" data-status="doing">${I.play} Start</button>
+    <button class="btn success" data-act="set-status" data-status="done">${I.check} Mark Done</button>`;
+}
+
+function logStyle(l) {
+  if (l.type === 'chase') return [I.send, 'teal'];
+  if (l.type === 'note') return [I.bubble, 'blue'];
+  if (l.type === 'photo') return [I.camera, 'purple'];
+  if (l.type === 'edit') return [I.pencil, 'gray'];
+  if (l.type === 'created') return [I.sparkle, 'indigo'];
+  if (/done|sorted/i.test(l.text)) return [I.check, 'green'];
+  if (/started/i.test(l.text)) return [I.play, 'blue'];
+  return [I.undo, 'orange'];
 }
 
 function logItemHTML(l) {
+  const [icon, color] = logStyle(l);
   const removable = l.type === 'note' || l.type === 'chase';
-  return `<li class="t-${l.type}">
-    <div class="t-text">${esc(l.text)}</div>
-    <time datetime="${esc(l.at)}">${fmtDateTime(new Date(l.at))}</time>
+  return `<li class="row has-icon t-${l.type}">
+    <span class="ri" style="--c:var(--${color})">${icon}</span>
+    <div class="rl"><div class="t-text">${esc(l.text)}</div><time datetime="${esc(l.at)}">${fmtDateTime(new Date(l.at))}</time></div>
     ${removable ? `<button class="t-del" data-act="del-log" data-id="${esc(l.id)}" aria-label="Delete this entry">${I.x}</button>` : ''}
   </li>`;
 }
@@ -675,28 +830,30 @@ function applyStatus(job, status) {
 function openChaseSheet(job) {
   const next = localDateStr(addDays(new Date(), 7));
   sheet(
-    `<h2 tabindex="-1" autofocus>Log a chase</h2>
-    <p class="muted">${job.who ? `Chasing ${esc(job.who)}.` : 'Record that you chased this up today.'}</p>
-    <div class="field" role="radiogroup" aria-label="How you chased">
-      <span class="label">How</span>
-      <div class="choices">${Object.keys(CHASE_METHODS).map((m, i) => choice('method', m, m, i === 0)).join('')}</div>
+    `<div class="sheet-head">
+      <button type="button" class="glass-btn circle" data-close aria-label="Close">${I.x}</button>
+      <h2 tabindex="-1" autofocus>Log a Chase</h2><span></span>
     </div>
-    <label class="field"><span class="label">Notes (optional)</span>
-      <textarea name="note" rows="2" placeholder="Who you spoke to, reference number, what they said…"></textarea></label>
-    <label class="field"><span class="label">Chase again by</span>
-      <input type="date" name="next" value="${next}"></label>
-    <div class="sheet-actions">
-      <button type="button" class="btn secondary" data-close>Cancel</button>
-      <button type="submit" class="btn primary">${I.send} Log chase</button>
-    </div>`,
+    <p class="lede">${job.who ? `Chasing ${esc(job.who)}${job.amount ? ` for ${money(job.amount)}` : ''}.` : 'Record that you chased this up today.'}</p>
+    <h3 class="section-head">How</h3>
+    <div class="choices" role="radiogroup" aria-label="How you chased">${Object.keys(CHASE_METHODS).map((m, i) => choice('method', m, m, i === 0)).join('')}</div>
+    <div class="group">
+      <label class="row"><span class="vh">Notes</span>
+        <textarea name="note" rows="2" placeholder="Notes: who you spoke to, reference number…"></textarea></label>
+      <label class="row has-icon"><span class="ri" style="--c:var(--orange)">${I.calendar}</span><span class="rl">Next chase</span>
+        <input type="date" name="next" class="date-pill" value="${next}"></label>
+    </div>
+    <button type="submit" class="btn primary block">${I.send} Log Chase</button>`,
     async (fd) => {
       const note = String(fd.get('note') || '').trim();
       const text = CHASE_METHODS[fd.get('method')] || 'Chased';
       job.log = [...(job.log || []), logEntry('chase', note ? `${text}: ${note}` : text)];
       if (fd.get('next')) job.due = fd.get('next');
-      await safely(() => persist(job));
-      if (state.currentId === job.id) renderJob(job.id);
-      toast('Chase logged');
+      if (await safely(() => persist(job))) {
+        haptic();
+        if (state.currentId === job.id) renderJob(job.id);
+        toast('Chase logged', 'ok');
+      }
     },
   );
 }
@@ -707,13 +864,13 @@ function openViewer(job, index) {
   d.className = 'viewer';
   d.innerHTML = `
     <div class="viewer-track">${ids.map((id) => `<figure><img data-photo="${id}" data-kind="full" alt=""></figure>`).join('')}</div>
-    <button class="viewer-close" aria-label="Close">${I.x}</button>
+    <button class="glass-btn circle viewer-close" aria-label="Close">${I.x}</button>
     ${ids.length > 1 ? '<div class="viewer-count"></div>' : ''}`;
   document.body.append(d);
   const track = $('.viewer-track', d);
   const count = $('.viewer-count', d);
   const update = () => {
-    if (count) count.textContent = `${Math.round(track.scrollLeft / track.clientWidth) + 1} / ${ids.length}`;
+    if (count) count.textContent = `${Math.round(track.scrollLeft / track.clientWidth) + 1} of ${ids.length}`;
   };
   track.addEventListener('scroll', update, { passive: true });
   $('.viewer-close', d).addEventListener('click', () => d.close());
@@ -735,15 +892,15 @@ async function addPhotosToJob(job) {
       const { full, thumb } = await processImage(f);
       recs.push({ id: uid(), jobId: job.id, full, thumb, createdAt: now });
     } catch {
-      toast(`Couldn't read ${f.name || 'that image'}`);
+      toast(`Couldn't read ${f.name || 'that image'}`, 'error');
     }
   }
   if (!recs.length) return;
   job.photoIds = [...(job.photoIds || []), ...recs.map((r) => r.id)];
-  job.log = [...(job.log || []), logEntry('photo', `Added ${recs.length} photo${recs.length === 1 ? '' : 's'}`)];
+  job.log = [...(job.log || []), logEntry('photo', `Added ${plural(recs.length, 'photo')}`)];
   if (await safely(() => persist(job, recs))) {
     if (state.currentId === job.id && state.view === 'job') renderJob(job.id);
-    toast(`${recs.length} photo${recs.length === 1 ? '' : 's'} added`);
+    toast(`${plural(recs.length, 'photo')} added`, 'ok');
   }
 }
 
@@ -766,13 +923,19 @@ function choice(name, value, label, checked, cls = '') {
   return `<label class="choice ${cls}"><input type="radio" name="${name}" value="${esc(value)}"${checked ? ' checked' : ''}><span>${label}</span></label>`;
 }
 
+function segmented(name, options, selected, label) {
+  const keys = Object.keys(options);
+  return `<div class="segmented" role="radiogroup" aria-label="${label}" style="--n:${keys.length};--i:${Math.max(0, keys.indexOf(selected))}">
+    ${keys.map((k) => `<label class="seg-${k}"><input type="radio" name="${name}" value="${k}"${k === selected ? ' checked' : ''}><span>${options[k]}</span></label>`).join('')}
+  </div>`;
+}
+
 function renderForm(id) {
-  setView('form');
+  setView('form', 4);
   const existing = id ? state.jobs.find((j) => j.id === id) : null;
   state.currentId = existing?.id ?? null;
   if (id && !existing) {
-    app.innerHTML = `<header class="bar"><button class="link-btn" data-act="back">${I.back}Jobs</button></header>
-      <div class="empty"><h2>Job not found</h2></div>`;
+    app.innerHTML = `${navbar({ left: backButton, always: true })}<div class="empty"><h2>Job not found</h2></div>`;
     return;
   }
   const j = existing || {
@@ -787,67 +950,64 @@ function renderForm(id) {
     dirty: false,
   };
   const locations = [...new Set(state.jobs.map((x) => x.location).filter(Boolean))].sort();
+  const row = (icon, color, labelHtml, input, attrs = '') =>
+    `<label class="row has-icon"${attrs}><span class="ri" style="--c:var(--${color})">${icon}</span><span class="rl">${labelHtml}</span>${input}</label>`;
 
   app.innerHTML = `
-    <header class="bar form-bar">
-      <button class="link-btn" data-act="cancel-form">Cancel</button>
-      <h2>${existing ? 'Edit job' : 'New job'}</h2>
-      <button class="link-btn strong" type="submit" form="jobForm">Save</button>
-    </header>
+    ${navbar({
+      always: true,
+      left: `<button class="glass-btn circle" type="button" data-act="cancel-form" aria-label="Cancel">${I.x}</button>`,
+      title: existing ? 'Edit Job' : 'New Job',
+      right: `<button class="glass-btn circle prominent" type="submit" form="jobForm" aria-label="Save">${I.check}</button>`,
+    })}
     <form id="jobForm" class="form" novalidate autocomplete="off">
-      <div class="photos" id="photoGrid"></div>
+      <div id="photoGrid"></div>
 
-      <label class="field" id="titleField"><span class="label">What's the job?</span>
-        <input name="title" maxlength="140" required placeholder="${esc(c.titlePh)}" value="${esc(j.title)}" enterkeyhint="next">
-        <span class="error" hidden>Give the job a short name.</span>
-      </label>
+      <div class="group" id="titleGroup">
+        <label class="row"><span class="vh">What's the job?</span>
+          <input class="plain-title" name="title" maxlength="140" required placeholder="${esc(c.titlePh)}" value="${esc(j.title)}" enterkeyhint="next"></label>
+        <label class="row"><span class="vh">What needs doing</span>
+          <textarea name="details" rows="3" placeholder="${esc(c.detailsPh)}">${esc(j.details)}</textarea></label>
+      </div>
+      <p class="section-foot error" id="titleError" hidden>Give the job a short name.</p>
 
-      <label class="field"><span class="label">What needs doing</span>
-        <textarea name="details" rows="4" placeholder="${esc(c.detailsPh)}">${esc(j.details)}</textarea></label>
-
-      <div class="field" role="radiogroup" aria-label="Type of job"><span class="label">Type</span>
-        <div class="choices">${CAT_KEYS.map((k) => choice('category', k, `<i class="dot"></i>${CATS[k].label}`, j.category === k, `cat-${k}`)).join('')}</div>
+      <h2 class="section-head">Type</h2>
+      <div class="type-picker" role="radiogroup" aria-label="Type of job">
+        ${CAT_KEYS.map((k) => `<label class="type cat-${k}"><input type="radio" name="category" value="${k}"${j.category === k ? ' checked' : ''}><span class="type-ico">${catIcon(k)}</span><span class="type-name">${CATS[k].short}</span></label>`).join('')}
       </div>
 
-      <div class="field" role="radiogroup" aria-label="Priority"><span class="label">Priority</span>
-        <div class="choices">${Object.entries(PRIORITIES).map(([k, v]) => choice('priority', k, v, j.priority === k, `p-${k}`)).join('')}</div>
-      </div>
+      <h2 class="section-head">Priority</h2>
+      ${segmented('priority', PRIORITIES, j.priority, 'Priority')}
 
-      ${
-        existing
-          ? `<div class="field" role="radiogroup" aria-label="Status"><span class="label">Status</span>
-          <div class="choices">${Object.entries(STATUS).map(([k, v]) => choice('status', k, v, j.status === k)).join('')}</div></div>`
-          : ''
-      }
+      ${existing ? `<h2 class="section-head">Status</h2>${segmented('status', STATUS, j.status, 'Status')}` : ''}
 
-      <div class="row2">
-        <label class="field"><span class="label">Where</span>
-          <input name="location" list="locations" placeholder="e.g. Kitchen" value="${esc(j.location)}" autocapitalize="words"></label>
-        <label class="field"><span class="label" id="dueLabel">${c.due}</span>
-          <input type="date" name="due" value="${esc(j.due)}"></label>
+      <h2 class="section-head">Details</h2>
+      <div class="group">
+        ${row(I.pin, 'blue', 'Where', `<input class="right" name="location" list="locations" placeholder="Kitchen" value="${esc(j.location)}" autocapitalize="words">`)}
+        ${row(I.calendar, 'orange', `<span id="dueLabel">${c.due}</span>`, `<input type="date" name="due" class="date-pill" value="${esc(j.due)}">`)}
+        ${row(I.pound, 'green', `<span id="amountLabel">${c.amount}</span>`, `<input class="right" name="amount" inputmode="decimal" placeholder="£0.00" value="${j.amount ?? ''}">`, ' id="amountRow"')}
+        ${row(I.person, 'pink', `<span id="whoLabel">${c.who}</span>`, `<input class="right" name="who" placeholder="${esc(c.whoPh)}" value="${esc(j.who)}" autocapitalize="words">`)}
       </div>
-      <div class="row2">
-        <label class="field" id="amountField"><span class="label" id="amountLabel">${c.amount}</span>
-          <input name="amount" inputmode="decimal" placeholder="0.00" value="${j.amount ?? ''}">
-          <span class="error" hidden>Numbers only, e.g. 120.50</span></label>
-        <label class="field"><span class="label" id="whoLabel">${c.who}</span>
-          <input name="who" placeholder="${esc(c.whoPh)}" value="${esc(j.who)}" autocapitalize="words"></label>
-      </div>
+      <p class="section-foot error" id="amountError" hidden>Use numbers only, like 120.50</p>
+      <p class="section-foot">${existing ? `Logged ${fmtDateTime(new Date(existing.createdAt))}.` : "Today's date and time are logged automatically."}</p>
 
-      <p class="logged-note">${existing ? `Logged ${fmtDateTime(new Date(existing.createdAt))}` : `Today's date and time will be logged automatically.`}</p>
-      <button class="btn primary block" type="submit">${existing ? 'Save changes' : `${I.plus} Add job`}</button>
+      <button class="btn primary block" type="submit">${existing ? 'Save Changes' : 'Add Job'}</button>
     </form>
     <datalist id="locations">${locations.map((l) => `<option value="${esc(l)}">`).join('')}</datalist>`;
 
   renderPhotoGrid();
   window.scrollTo(0, 0);
+  onScroll();
 
   const form = $('#jobForm');
   const f = (name) => form.elements.namedItem(name);
   form.addEventListener('input', () => (draft.dirty = true));
   form.addEventListener('change', (e) => {
     draft.dirty = true;
+    const seg = e.target.closest('.segmented');
+    if (seg) seg.style.setProperty('--i', [...seg.querySelectorAll('input')].indexOf(e.target));
     if (e.target.name === 'category') {
+      haptic(6);
       const cc = CATS[e.target.value];
       $('#dueLabel').textContent = cc.due;
       $('#amountLabel').textContent = cc.amount;
@@ -867,16 +1027,18 @@ function renderForm(id) {
 function renderPhotoGrid() {
   const grid = $('#photoGrid');
   if (!grid) return;
+  if (!draft.photos.length) {
+    grid.innerHTML = `<button type="button" class="photo-hero" data-act="pick-photo">
+      <span class="orb">${I.camera}</span><b>Add Photo</b><span>Take a photo or choose from your library</span></button>`;
+    return;
+  }
   const tiles = draft.photos.map((p, i) => {
-    if (p.pending) return '<div class="tile pending" aria-label="Processing photo"></div>';
+    if (p.pending) return '<div class="ptile pending" aria-label="Processing photo"></div>';
     const img = p.saved ? `<img data-photo="${p.id}" alt="">` : `<img src="${p.url}" alt="">`;
-    return `<div class="tile">${img}<button type="button" class="tile-x" data-act="remove-photo" data-i="${i}" aria-label="Remove photo">${I.x}</button></div>`;
+    return `<div class="ptile">${img}<button type="button" class="ptile-x" data-act="remove-photo" data-i="${i}" aria-label="Remove photo">${I.x}</button></div>`;
   });
-  const none = !draft.photos.length;
-  tiles.push(
-    `<button type="button" class="tile add${none ? ' big' : ''}" data-act="pick-photo">${I.camera}<span>${none ? 'Take or choose a photo' : 'Add more'}</span></button>`,
-  );
-  grid.innerHTML = tiles.join('');
+  tiles.push(`<button type="button" class="ptile add" data-act="pick-photo" aria-label="Add more photos">${I.plus}</button>`);
+  grid.innerHTML = `<div class="photo-strip">${tiles.join('')}</div>`;
   hydrate(grid);
 }
 
@@ -899,7 +1061,7 @@ async function addDraftPhotos() {
         Object.assign(p, { full, thumb, url: URL.createObjectURL(thumb), pending: false, saved: false });
       } catch {
         d.photos.splice(d.photos.indexOf(p), 1);
-        toast(`Couldn't read ${f.name || 'that image'}`);
+        toast(`Couldn't read ${f.name || 'that image'}`, 'error');
       }
     }),
   );
@@ -919,9 +1081,8 @@ function removeDraftPhoto(i) {
 async function submitForm(form, existing) {
   const fd = new FormData(form);
   const title = String(fd.get('title') || '').trim();
-  const titleErr = $('#titleField .error');
-  titleErr.hidden = !!title;
-  $('#titleField').classList.toggle('invalid', !title);
+  $('#titleError').hidden = !!title;
+  $('#titleGroup').classList.toggle('invalid', !title);
   if (!title) {
     form.elements.namedItem('title').focus();
     return;
@@ -929,8 +1090,7 @@ async function submitForm(form, existing) {
   const amountRaw = String(fd.get('amount') || '').replace(/[£,\s]/g, '');
   const amount = amountRaw === '' ? null : Number(amountRaw);
   const amountBad = amountRaw !== '' && !Number.isFinite(amount);
-  $('#amountField .error').hidden = !amountBad;
-  $('#amountField').classList.toggle('invalid', amountBad);
+  $('#amountError').hidden = !amountBad;
   if (amountBad) {
     form.elements.namedItem('amount').focus();
     return;
@@ -963,9 +1123,7 @@ async function submitForm(form, existing) {
   const added = draft.photos
     .filter((p) => !p.saved)
     .map((p) => ({ id: p.id, jobId: job.id, full: p.full, thumb: p.thumb, createdAt: now }));
-  if (existing && added.length) {
-    job.log.push(logEntry('photo', `Added ${added.length} photo${added.length === 1 ? '' : 's'}`));
-  }
+  if (existing && added.length) job.log.push(logEntry('photo', `Added ${plural(added.length, 'photo')}`));
   job.photoIds = draft.photos.map((p) => p.id);
 
   if (!(await safely(() => persist(job, added, draft.removed)))) return;
@@ -973,7 +1131,8 @@ async function submitForm(form, existing) {
   forgetPhotos(draft.removed);
   draft = null;
   requestPersistentStorage();
-  toast(existing ? 'Changes saved' : 'Job logged');
+  haptic();
+  toast(existing ? 'Changes saved' : 'Job logged', 'ok');
   if (existing) goBack(`#/job/${job.id}`);
   else replaceHash(`#/job/${job.id}`);
 }
@@ -990,7 +1149,7 @@ function cancelForm() {
 /* ------------------------------------------------------------------ */
 
 async function renderSettings() {
-  setView('settings');
+  setView('settings', 44);
   state.currentId = null;
   const token = state.renderToken;
   const [photoCount, estimate, persisted] = await Promise.all([
@@ -1001,57 +1160,60 @@ async function renderSettings() {
   if (token !== state.renderToken) return; // user navigated away meanwhile
   const last = prefs.get('lastBackup', null);
   const n = state.jobs.length;
+  const off = n ? '' : ' disabled';
+  const linkRow = (act, icon, color, label, extra = '') =>
+    `<button class="row has-icon" data-act="${act}"${extra}><span class="ri" style="--c:var(--${color})">${icon}</span><span class="rl">${label}</span>${I.chevron.replace('class="ico"', 'class="ico chev"')}</button>`;
 
   app.innerHTML = `
-    <header class="bar">
-      <button class="link-btn" data-act="back">${I.back}Jobs</button>
-      <h2>Settings &amp; backup</h2>
-      <span class="bar-spacer"></span>
-    </header>
+    ${navbar({ left: backButton, title: 'Settings' })}
+    <header class="large-title"><h1>Settings</h1></header>
 
-    <section class="panel">
-      <h3>Your data</h3>
-      <p>Jobs and photos are saved privately on this device, not uploaded anywhere. Back up every so often so a lost or reset phone doesn't take them with it.</p>
-      <dl class="facts plain">
-        <div><dt>Jobs</dt><dd>${n}</dd></div>
-        <div><dt>Photos</dt><dd>${photoCount}</dd></div>
-        ${estimate?.usage != null ? `<div><dt>Space used</dt><dd>${fmtBytes(estimate.usage)}</dd></div>` : ''}
-        <div><dt>Last backup</dt><dd>${last ? `${fmtDay(new Date(last))} <small>${ago(new Date(last))}</small>` : 'Never'}</dd></div>
-        ${persisted != null ? `<div><dt>Protected from clean-up</dt><dd>${persisted ? 'Yes' : 'Not yet'}</dd></div>` : ''}
-      </dl>
-      <div class="stack">
-        <button class="btn primary block" data-act="export"${n ? '' : ' disabled'}>${I.download} Back up jobs &amp; photos</button>
-        <button class="btn secondary block" data-act="import">${I.upload} Restore from a backup</button>
-        <button class="btn secondary block" data-act="csv"${n ? '' : ' disabled'}>${I.table} Export as spreadsheet (CSV)</button>
+    <div class="group">
+      <div class="row app-row">
+        <img src="icons/icon-192.png" alt="">
+        <div><b>House Jobs</b><span>${plural(n, 'job')} · ${plural(photoCount, 'photo')}${estimate?.usage != null ? ` · ${fmtBytes(estimate.usage)}` : ''}</span></div>
       </div>
-    </section>
+    </div>
 
-    <section class="panel">
-      <h3>Put it on your home screen</h3>
-      <p><b>iPhone:</b> open this page in Safari, tap Share, then <i>Add to Home Screen</i>.<br>
-      <b>Android:</b> open in Chrome, tap ⋮, then <i>Install app</i> or <i>Add to Home screen</i>.</p>
-      <p>It then opens full-screen like a normal app and works offline. On iPhone, installing also stops Safari clearing the data if you don't open it for a while.</p>
-    </section>
+    <h2 class="section-head">Backup</h2>
+    <div class="group">
+      ${linkRow('export', I.download, 'blue', 'Back Up Jobs &amp; Photos', off)}
+      ${linkRow('import', I.upload, 'green', 'Restore from Backup')}
+      ${linkRow('csv', I.table, 'teal', 'Export Spreadsheet (CSV)', off)}
+    </div>
+    <p class="section-foot">${last ? `Last backup ${fmtDay(new Date(last))}, ${ago(new Date(last))}.` : 'No backup yet.'} Jobs and photos live only on this device. Keep a backup file in iCloud Drive or Google Drive in case you lose or reset your phone.</p>
 
-    <section class="panel">
-      <h3>Start again</h3>
-      <p>Permanently delete every job and photo on this device.</p>
-      <button class="btn danger-outline block" data-act="wipe"${n ? '' : ' disabled'}>Delete all jobs</button>
-    </section>
+    <h2 class="section-head">Storage</h2>
+    <div class="group">
+      <div class="row has-icon"><span class="ri" style="--c:var(--indigo)">${I.shield}</span><span class="rl">Protected from clean-up</span><span class="rv">${persisted ? 'On' : 'Not yet'}</span></div>
+    </div>
+    <p class="section-foot">Adding the app to your Home Screen stops the browser clearing its data when you haven't opened it for a while.</p>
 
-    <p class="version">House Jobs v${VERSION}</p>`;
+    <h2 class="section-head">Add to Home Screen</h2>
+    <div class="group">
+      <div class="row has-icon"><span class="ri" style="--c:var(--gray)">${I.phone}</span>
+        <span class="howto"><b>iPhone:</b> open in Safari, tap Share, then Add to Home Screen.<br><b>Android:</b> open in Chrome, tap ⋮, then Install app.</span></div>
+    </div>
+
+    <div class="group" style="margin-top:32px">
+      <button class="row center destructive" data-act="wipe"${off}>Delete All Jobs</button>
+    </div>
+
+    <p class="version">House Jobs ${VERSION}</p>`;
   window.scrollTo(0, 0);
+  onScroll();
 }
 
 // Show a sheet with a button: sharing/downloading needs a fresh tap on iOS.
 function offerFile(blob, name, title, detail, onSaved) {
   sheet(
-    `<h2 tabindex="-1" autofocus>${esc(title)}</h2>
-    <p class="muted">${esc(detail)}<br>${esc(name)} · ${fmtBytes(blob.size)}</p>
-    <div class="sheet-actions">
-      <button type="button" class="btn secondary" data-close>Cancel</button>
-      <button type="submit" class="btn primary">${I.download} Save file</button>
-    </div>`,
+    `<div class="sheet-head">
+      <button type="button" class="glass-btn circle" data-close aria-label="Close">${I.x}</button>
+      <h2 tabindex="-1" autofocus>${esc(title)}</h2><span></span>
+    </div>
+    <span class="ri file-glyph" style="--c:var(--blue)">${I.doc}</span>
+    <p class="lede">${esc(detail)}<br><small>${esc(name)} · ${fmtBytes(blob.size)}</small></p>
+    <button type="submit" class="btn primary block">${I.download} Save File</button>`,
     async () => {
       if (await saveFile(blob, name)) onSaved?.();
     },
@@ -1103,16 +1265,16 @@ async function exportBackup() {
     offerFile(
       blob,
       `house-jobs-backup-${todayStr()}.json`,
-      'Backup ready',
-      `${jobs.length} job${jobs.length === 1 ? '' : 's'} and ${photos.length} photo${photos.length === 1 ? '' : 's'}. Save it somewhere safe, like iCloud Drive or Google Drive.`,
+      'Backup Ready',
+      `${plural(jobs.length, 'job')} and ${plural(photos.length, 'photo')}. Save it somewhere safe, like iCloud Drive or Google Drive.`,
       () => {
         prefs.set('lastBackup', new Date().toISOString());
-        toast('Backup saved');
+        toast('Backup saved', 'ok');
         if (state.view === 'settings') renderSettings();
       },
     );
   } catch (e) {
-    toast(`Backup failed: ${e.message}`);
+    toast(`Backup failed: ${e.message}`, 'error');
   }
 }
 
@@ -1123,14 +1285,14 @@ async function importBackup() {
   try {
     data = JSON.parse(await file.text());
   } catch {
-    return toast("That file isn't a backup");
+    return toast("That file isn't a backup", 'error');
   }
-  if (data?.app !== 'house-jobs' || !Array.isArray(data.jobs)) return toast("That isn't a House Jobs backup");
+  if (data?.app !== 'house-jobs' || !Array.isArray(data.jobs)) return toast("That isn't a House Jobs backup", 'error');
   const jobs = data.jobs.filter((j) => j && typeof j.id === 'string' && typeof j.title === 'string' && j.createdAt);
   const known = new Set(state.jobs.map((j) => j.id));
   const fresh = jobs.filter((j) => !known.has(j.id)).length;
   const msg =
-    `Restore ${jobs.length} job${jobs.length === 1 ? '' : 's'} from ${file.name}?` +
+    `Restore ${plural(jobs.length, 'job')} from ${file.name}?` +
     (jobs.length - fresh ? `\n\n${jobs.length - fresh} already on this device will be replaced with the backup copy.` : '');
   if (!confirm(msg)) return;
   try {
@@ -1153,11 +1315,11 @@ async function importBackup() {
     await db.importAll(jobs, photos);
     forgetPhotos(photos.map((p) => p.id));
     state.jobs = await db.getAllJobs();
-    toast(`Restored ${jobs.length} job${jobs.length === 1 ? '' : 's'}`);
+    toast(`Restored ${plural(jobs.length, 'job')}`, 'ok');
     requestPersistentStorage();
     if (state.view === 'settings') renderSettings();
   } catch (e) {
-    toast(`Restore failed: ${e.message}`);
+    toast(`Restore failed: ${e.message}`, 'error');
   }
 }
 
@@ -1192,12 +1354,12 @@ function exportCSV() {
   const rows = sortJobs([...state.jobs], 'newest').map((j) => cols.map(([, f]) => f(j)));
   const csv = [cols.map(([h]) => h), ...rows].map((r) => r.map(cell).join(',')).join('\r\n');
   const blob = new Blob(['﻿', csv], { type: 'text/csv' });
-  offerFile(blob, `house-jobs-${todayStr()}.csv`, 'Spreadsheet ready', `${rows.length} jobs, no photos. Opens in Excel, Numbers or Google Sheets.`);
+  offerFile(blob, `house-jobs-${todayStr()}.csv`, 'Spreadsheet Ready', `${plural(rows.length, 'job')}, no photos. Opens in Excel, Numbers or Google Sheets.`);
 }
 
 async function wipeAll() {
   const n = state.jobs.length;
-  if (!confirm(`Delete all ${n} job${n === 1 ? '' : 's'} and their photos from this device?\n\nThis can't be undone.`)) return;
+  if (!confirm(`Delete all ${plural(n, 'job')} and their photos from this device?\n\nThis can't be undone.`)) return;
   if (!(await safely(() => db.clearAll()))) return;
   forgetPhotos(state.jobs.flatMap((j) => j.photoIds || []));
   state.jobs = [];
@@ -1210,13 +1372,13 @@ function requestPersistentStorage() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Bottom sheet dialog                                                 */
+/* Floating sheet dialog                                               */
 /* ------------------------------------------------------------------ */
 
 function sheet(inner, onSubmit) {
   const d = document.createElement('dialog');
   d.className = 'sheet';
-  d.innerHTML = `<form class="sheet-body">${inner}</form>`;
+  d.innerHTML = `<form class="sheet-body"><div class="grabber"></div>${inner}</form>`;
   document.body.append(d);
   const form = $('form', d);
   form.addEventListener('submit', async (e) => {
@@ -1247,12 +1409,10 @@ async function safely(fn) {
     return true;
   } catch (e) {
     console.error(e);
-    toast(`Couldn't save: ${e?.message || e}`);
+    toast(`Couldn't save: ${e?.message || e}`, 'error');
     return false;
   }
 }
-
-const STATUS_TOAST = { done: 'Nice one, marked as done', doing: 'Job started', todo: 'Job reopened' };
 
 app.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-act]');
@@ -1264,17 +1424,20 @@ app.addEventListener('click', async (e) => {
     case 'cat':
       state.filter.cat = el.dataset.cat;
       saveFilter();
+      haptic(5);
       updateHome();
       break;
     case 'status':
       state.filter.status = el.dataset.status;
       saveFilter();
+      haptic(5);
       updateHome();
       break;
     case 'stat':
       state.filter.cat = el.dataset.cat;
       state.filter.status = el.dataset.status;
       saveFilter();
+      haptic(5);
       updateHome();
       break;
     case 'clear-filters':
@@ -1297,7 +1460,8 @@ app.addEventListener('click', async (e) => {
       applyStatus(job, el.dataset.status);
       if (await safely(() => persist(job))) {
         renderJob(job.id);
-        toast(job.category === 'billing' && job.status === 'done' ? 'Marked as sorted' : STATUS_TOAST[job.status]);
+        if (job.status === 'done') hud(job.category === 'billing' ? 'Sorted' : 'Done');
+        else toast(job.status === 'doing' ? 'Job started' : 'Job reopened', 'ok');
       }
       break;
     case 'chase':
@@ -1352,11 +1516,11 @@ async function init() {
   try {
     state.jobs = await db.getAllJobs();
   } catch (e) {
-    app.innerHTML = `<div class="empty">${HOUSE_ART}<h2>Can't open storage</h2>
+    app.innerHTML = `<div class="empty"><span class="app-glyph">${I.house}</span><h2>Can't open storage</h2>
       <p>${esc(e?.message || e)}. Private browsing mode can block saving. Try a normal tab.</p></div>`;
     return;
   }
-  route();
+  renderRoute();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
